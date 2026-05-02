@@ -25,7 +25,7 @@ subdir('libipa')
 ipa_sign = files('ipa-sign.sh')
 
 supported_ipas = {
-    'camss':      [ 'softisp' ],
+    'camss':      [ 'camss', 'softisp' ],
     'ipu3':       [ 'ipu3' ],
     'mali-c55':   [ 'mali-c55' ],
     'rcar-gen4':  [ 'rppx1' ],

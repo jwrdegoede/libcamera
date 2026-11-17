@@ -8,7 +8,7 @@ if [ $# != 1 ] ; then
 	exit 1
 fi
 
-header_dir="$(dirname "$(realpath "$0")")/../include/linux"
+header_dir="$(dirname "$(realpath "$0")")/../include/linux/upstream/linux"
 kernel_dir="$(realpath "$1")"
 
 # Bail out if the directory doesn't contain kernel sources

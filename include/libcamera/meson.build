@@ -103,7 +103,7 @@ formats_h = custom_target('formats_h',
                           input : files(
                               '../../src/libcamera/formats.yaml',
                               'formats.h.in',
-                              '../linux/drm_fourcc.h'
+                              '../linux/upstream/linux/drm_fourcc.h',
                           ),
                           output : 'formats.h',
                           command : [gen_formats, '-o', '@OUTPUT@', '@INPUT@'],

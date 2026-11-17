@@ -19,29 +19,30 @@ class DRMFourCC(object):
     mod_vendor_regex = re.compile(r"#define DRM_FORMAT_MOD_VENDOR_([A-Z0-9_]+)[ \t]+([0-9a-fA-Fx]+)")
     mod_regex = re.compile(r"#define ([A-Za-z0-9_]+)[ \t]+fourcc_mod_code\(([A-Z0-9_]+), ([0-9a-fA-Fx]+)\)")
 
-    def __init__(self, file):
+    def __init__(self, files):
         self.formats = {}
         self.vendors = {}
         self.mods = {}
 
-        for line in file:
-            match = DRMFourCC.format_regex.match(line)
-            if match:
-                format, fourcc = match.groups()
-                self.formats[format] = fourcc
-                continue
+        for file in files:
+            for line in file:
+                match = DRMFourCC.format_regex.match(line)
+                if match:
+                    format, fourcc = match.groups()
+                    self.formats[format] = fourcc
+                    continue
 
-            match = DRMFourCC.mod_vendor_regex.match(line)
-            if match:
-                vendor, value = match.groups()
-                self.vendors[vendor] = int(value, 0)
-                continue
+                match = DRMFourCC.mod_vendor_regex.match(line)
+                if match:
+                    vendor, value = match.groups()
+                    self.vendors[vendor] = int(value, 0)
+                    continue
 
-            match = DRMFourCC.mod_regex.match(line)
-            if match:
-                mod, vendor, value = match.groups()
-                self.mods[mod] = (vendor, int(value, 0))
-                continue
+                match = DRMFourCC.mod_regex.match(line)
+                if match:
+                    mod, vendor, value = match.groups()
+                    self.mods[mod] = (vendor, int(value, 0))
+                    continue
 
     def fourcc(self, name):
         return self.formats[name]
@@ -85,7 +86,7 @@ def main(argv):
                         help='Input file name.')
     parser.add_argument('template', type=argparse.FileType('r', encoding='utf-8'),
                         help='Template file name.')
-    parser.add_argument('drm_fourcc', type=argparse.FileType('r', encoding='utf-8'),
+    parser.add_argument('drm_fourcc', nargs='+', type=argparse.FileType('r', encoding='utf-8'),
                         help='Path to drm_fourcc.h.')
     args = parser.parse_args(argv[1:])
 

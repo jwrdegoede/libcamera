@@ -202,6 +202,7 @@ add_project_link_arguments(cpp_arguments, language : 'cpp')
 
 libcamera_includes = include_directories(
     'include',
+    'include/linux/local',
     'include/linux/upstream',
 )
 

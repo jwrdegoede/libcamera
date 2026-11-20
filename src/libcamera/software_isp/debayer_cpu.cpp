@@ -27,6 +27,7 @@
 #include "libcamera/internal/formats.h"
 #include "libcamera/internal/framebuffer.h"
 #include "libcamera/internal/global_configuration.h"
+#include "libcamera/internal/ipa_helpers.h"
 #include "libcamera/internal/mapped_framebuffer.h"
 
 namespace libcamera {
@@ -960,20 +961,10 @@ void DebayerCpuThread::process4(uint32_t frame, const uint8_t *src, uint8_t *dst
 
 void DebayerCpu::updateGammaTable(const DebayerParams &params)
 {
-	const float gamma = params.gamma;
-	const float contrastExp = params.contrastExp;
-
-	const float divisor = gammaTable_.size() - 1.0;
-	for (auto [i, value] : utils::enumerate(gammaTable_)) {
-		float normalized = i / divisor;
-		/* Convert 0..2 to 0..infinity; avoid actual inifinity at tan(pi/2) */
-		/* Apply simple S-curve */
-		if (normalized < 0.5)
-			normalized = 0.5 * std::pow(normalized / 0.5, contrastExp);
-		else
-			normalized = 1.0 - 0.5 * std::pow((1.0 - normalized) / 0.5, contrastExp);
-		value = UINT8_MAX * std::pow(normalized, gamma);
-	}
+	IpaHelpers::calculateGammaContrastTable<double>(params.gamma,
+							params.contrastExp,
+							UINT8_MAX,
+							gammaTable_);
 }
 
 void DebayerCpu::updateLookupTables(const DebayerParams &params)

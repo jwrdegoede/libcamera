@@ -26,6 +26,7 @@ libcamera_internal_headers = files([
     'egl.h',
     'global_configuration.h',
     'ipa_data_serializer.h',
+    'ipa_helpers.h',
     'ipa_manager.h',
     'ipa_module.h',
     'ipa_proxy.h',

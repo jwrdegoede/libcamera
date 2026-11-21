@@ -40,9 +40,6 @@ public:
 		     IPAFrameContext &frameContext,
 		     const SwIspStats *stats,
 		     ControlList &metadata) override;
-
-private:
-	void applySaturation(Matrix<float, 3, 3> &ccm, float saturation);
 };
 
 } /* namespace ipa::softisp::algorithms */

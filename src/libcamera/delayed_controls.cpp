@@ -96,7 +96,7 @@ DelayedControls::DelayedControls(V4L2Device *device,
 
 		controlParams_[id] = param.second;
 
-		LOG(DelayedControls, Debug)
+		LOG(DelayedControls, Info)
 			<< "Set a delay of " << controlParams_[id].delay
 			<< " and priority write flag " << controlParams_[id].priorityWrite
 			<< " for " << id->name();
@@ -134,6 +134,8 @@ void DelayedControls::reset()
 		 * to be written to to device on startup.
 		 */
 		values_[id][0] = Info(ctrl.second, false);
+		LOG(DelayedControls, Info) << "Init " << id->name() << " values_[0] to "
+					   << ctrl.second.toString();
 	}
 }
 
@@ -174,7 +176,7 @@ bool DelayedControls::push(const ControlList &controls)
 
 		info = Info(control.second);
 
-		LOG(DelayedControls, Debug)
+		LOG(DelayedControls, Info)
 			<< "Queuing " << id->name()
 			<< " to " << info.toString()
 			<< " at index " << queueCount_;
@@ -211,7 +213,7 @@ ControlList DelayedControls::get(uint32_t sequence)
 
 		out.set(id->id(), info);
 
-		LOG(DelayedControls, Debug)
+		LOG(DelayedControls, Info)
 			<< "Reading " << id->name()
 			<< " to " << info.toString()
 			<< " at index " << index;
@@ -231,7 +233,7 @@ ControlList DelayedControls::get(uint32_t sequence)
  */
 void DelayedControls::applyControls(uint32_t sequence)
 {
-	LOG(DelayedControls, Debug) << "frame " << sequence << " started";
+	LOG(DelayedControls, Info) << "frame " << sequence << " started";
 
 	/*
 	 * Create control list peeking ahead in the value queue to ensure
@@ -261,7 +263,7 @@ void DelayedControls::applyControls(uint32_t sequence)
 				out.set(id->id(), info);
 			}
 
-			LOG(DelayedControls, Debug)
+			LOG(DelayedControls, Info)
 				<< "Setting " << id->name()
 				<< " to " << info.toString()
 				<< " at index " << index;
@@ -274,7 +276,7 @@ void DelayedControls::applyControls(uint32_t sequence)
 	writeCount_ = sequence + 1;
 
 	while (writeCount_ > queueCount_) {
-		LOG(DelayedControls, Debug)
+		LOG(DelayedControls, Info)
 			<< "Queue is empty, auto queue no-op.";
 		push({});
 	}

@@ -681,6 +681,8 @@ void CamssCameraData::csiBufferReady(FrameBuffer *buffer)
 
 	Request *request = info->request;
 
+	LOG(Camss, Info) << "CSI buffer ready id " << info->id << " req " << request->sequence();
+
 	/* On error / cancellation force a complete of the whole request. */
 	if (buffer->metadata().status != FrameMetadata::FrameSuccess) {
 		for (const auto &[stream, b] : request->buffers()) {

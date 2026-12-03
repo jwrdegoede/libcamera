@@ -237,6 +237,10 @@ void IPASoftIsp::computeParams(const uint32_t frame)
 	params_->combinedMatrix = context_.activeState.combinedMatrix;
 
 	paramsComputed.emit(frame);
+
+	ControlList ctrls(context_.sensorControls);
+	agc::prepareControls(ctrls, context_.camHelper.get(), frameContext.agc);
+	setSensorControls.emit(ctrls);
 }
 
 void IPASoftIsp::processStats(const uint32_t frame,
@@ -252,10 +256,6 @@ void IPASoftIsp::processStats(const uint32_t frame,
 	for (const auto &algo : algorithms())
 		algo->process(context_, frame, frameContext, stats_, metadata);
 	metadataReady.emit(frame, metadata);
-
-	ControlList ctrls(context_.sensorControls);
-	agc::prepareControls(ctrls, context_.camHelper.get(), frameContext.agc);
-	setSensorControls.emit(ctrls);
 }
 
 std::string IPASoftIsp::logPrefix() const

@@ -41,8 +41,8 @@ public:
 private:
 	LscAlgorithm<UQ<2, 6>> lscAlgo_;
 
-	std::vector<double> gridPos_;
-
+	static constexpr Size defaultGridSize_ = Size(17, 17);
+	Size gridSize_ = defaultGridSize_;
 	unsigned int lastAppliedCt_ = 0;
 };
 

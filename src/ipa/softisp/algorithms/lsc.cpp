@@ -15,20 +15,38 @@ LOG_DEFINE_CATEGORY(IPASoftIspLsc)
 
 int Lsc::init(IPAContext &context, const ValueNode &tuningData)
 {
-	static constexpr unsigned int kGridSize = DebayerParams::kLscGridSize;
-
-	for (unsigned int i = 0; i < kGridSize; i++)
-		gridPos_.push_back(static_cast<double>(i) / (kGridSize - 1));
+	auto &tuningGridSize = tuningData["gridSize"];
+	if (tuningGridSize.isEmpty()) {
+		/* Just for backward compatibility, should be erroneous otherwise. */
+		gridSize_ = defaultGridSize_;
+	} else {
+		if (!tuningGridSize.isDictionary()) {
+			LOG(IPASoftIspLsc, Error)
+				<< "Invalid LSC grid size specification in the tuning file";
+			return -1;
+		}
+		auto gridWidth = tuningGridSize["width"].get<unsigned int>();
+		auto gridHeight = tuningGridSize["height"].get<unsigned int>();
+		if (!gridWidth || !gridHeight ||
+		    gridWidth <= 1 || gridWidth > DebayerParams::kLscMaxGridSize ||
+		    gridHeight <= 1 || gridHeight > DebayerParams::kLscMaxGridSize) {
+			LOG(IPASoftIspLsc, Error)
+				<< "LSC grid values in the tuning file missing or out of range "
+				<< "(1-" << DebayerParams::kLscMaxGridSize << ")";
+			return -1;
+		}
+		gridSize_ = Size(gridWidth.value(), gridHeight.value());
+	}
 
 	int ret = lscAlgo_.init(tuningData, context.ctrlMap,
-			     { .keys = { "r", "g", "b" },
-			       .numHSamples = kGridSize,
-			       .numVSamples = kGridSize,
-			       .sensorSize = context.sensorInfo.activeArea.size() });
+				{ .keys = { "r", "g", "b" },
+				  .numHSamples = gridSize_.width,
+				  .numVSamples = gridSize_.height,
+				  .sensorSize = context.sensorInfo.activeArea.size() });
 	if (ret)
 		return ret;
 
-	context.lscEnabled = true;
+	context.lscGridSize = gridSize_;
 
 	return 0;
 }
@@ -36,9 +54,15 @@ int Lsc::init(IPAContext &context, const ValueNode &tuningData)
 int Lsc::configure(IPAContext &context,
 		   [[maybe_unused]] const IPAConfigInfo &configInfo)
 {
+	std::vector<double> gridPosX, gridPosY;
+	for (unsigned int i = 0; i < gridSize_.width; i++)
+		gridPosX.push_back(static_cast<double>(i) / (gridSize_.width - 1));
+	for (unsigned int i = 0; i < gridSize_.height; i++)
+		gridPosY.push_back(static_cast<double>(i) / (gridSize_.height - 1));
+
 	return lscAlgo_.configure(context.activeState.lsc,
 				  context.sensorInfo.analogCrop,
-				  gridPos_, gridPos_);
+				  gridPosX, gridPosY);
 }
 
 void Lsc::prepare([[maybe_unused]] IPAContext &context,
@@ -71,8 +95,7 @@ void Lsc::prepare([[maybe_unused]] IPAContext &context,
 	const auto &blue = set.at("b");
 
 	DebayerParams::LscLookupTable &lut = params->lscLut;
-	constexpr unsigned int gridSize = DebayerParams::kLscGridSize;
-	for (unsigned int i = 0, j = 0; i < gridSize * gridSize; i++) {
+	for (unsigned int i = 0, j = 0; i < gridSize_.width * gridSize_.height; i++) {
 		lut[j++] = red[i];
 		lut[j++] = green[i];
 		lut[j++] = blue[i];

@@ -162,24 +162,22 @@ SoftwareIsp::SoftwareIsp(PipelineHandler *pipe, const CameraSensor *sensor,
 		return;
 	}
 
+	ipa::softisp::InitResult result;
 	ret = ipa_->init(IPASettings{ ipaTuningFile, sensor->model() },
 			 debayer_->getStatsFD(),
 			 sharedParams_.fd(),
 			 sensorInfo,
 			 sensor->controls(),
-			 ipaControls,
-			 &ccmEnabled_,
-			 &lscEnabled_);
+			 &result);
 	if (ret) {
 		LOG(SoftwareIsp, Error) << "IPA init failed";
 		debayer_.reset();
 		return;
 	}
 
-	if (lscEnabled_)
-		lscGridSize_ = Size(DebayerParams::kLscGridSize, DebayerParams::kLscGridSize);
-	else
-		lscGridSize_ = Size();
+	*ipaControls = std::move(result.ipaControls);
+	ccmEnabled_ = result.ccmEnabled;
+	lscGridSize_ = std::move(result.lscGridSize);
 
 	ipa_->paramsComputed.connect(this, &SoftwareIsp::saveIspParams);
 	ipa_->metadataReady.connect(this,

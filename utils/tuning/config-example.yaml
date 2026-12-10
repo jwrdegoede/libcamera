@@ -52,4 +52,7 @@ general:
   macbeth:
     small: 1
     show: 0
+  lsc:
+    grid_width: 17
+    grid_height: 17
 #  blacklevel: 32

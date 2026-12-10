@@ -121,21 +121,20 @@ CamssIspOpe::CamssIspOpe(PipelineHandler *pipe, std::shared_ptr<MediaDevice> ope
 		return;
 	}
 
-	bool ccmEnabled;
-	bool lscEnabled;
+	ipa::softisp::InitResult result;
 	ret = ipa_->init(IPASettings{ ipaTuningFile, sensor->model() },
 			 stats_->getStatsFD(),
 			 sharedParams_.fd(),
 			 sensorInfo,
 			 sensor->controls(),
-			 ispControls,
-			 &ccmEnabled,
-			 &lscEnabled);
+			 &result);
 	if (ret) {
 		LOG(Camss, Error) << "IPA init failed";
 		ipa_.reset();
 		return;
 	}
+
+	*ispControls = std::move(result.ipaControls);
 
 	ipa_->paramsComputed.connect(this, &CamssIspOpe::paramsComputed);
 	ipa_->metadataReady.connect(this,

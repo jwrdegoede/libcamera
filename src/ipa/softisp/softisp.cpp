@@ -57,9 +57,7 @@ public:
 		 const SharedFD &fdParams,
 		 const IPACameraSensorInfo &sensorInfo,
 		 const ControlInfoMap &sensorControls,
-		 ControlInfoMap *ipaControls,
-		 bool *ccmEnabled,
-		 bool *lscEnabled) override;
+		 InitResult *result) override;
 	int configure(const IPAConfigInfo &configInfo,
 		      ControlInfoMap *ipaControls) override;
 
@@ -97,9 +95,7 @@ int IPASoftIsp::init(const IPASettings &settings,
 		     const SharedFD &fdParams,
 		     const IPACameraSensorInfo &sensorInfo,
 		     const ControlInfoMap &sensorControls,
-		     ControlInfoMap *ipaControls,
-		     bool *ccmEnabled,
-		     bool *lscEnabled)
+		     InitResult *result)
 {
 	context_.camHelper = CameraSensorHelperFactoryBase::create(settings.sensorModel);
 	if (!context_.camHelper) {
@@ -138,8 +134,8 @@ int IPASoftIsp::init(const IPASettings &settings,
 	if (ret)
 		return ret;
 
-	*ccmEnabled = context_.ccmEnabled;
-	*lscEnabled = context_.lscEnabled;
+	result->ccmEnabled = context_.ccmEnabled;
+	result->lscGridSize = context_.lscGridSize;
 
 	params_ = nullptr;
 	stats_ = nullptr;
@@ -184,7 +180,7 @@ int IPASoftIsp::init(const IPASettings &settings,
 	}
 
 	ControlInfoMap::Map ctrlMap = context_.ctrlMap;
-	*ipaControls = ControlInfoMap(std::move(ctrlMap), controls::controls);
+	result->ipaControls = ControlInfoMap(std::move(ctrlMap), controls::controls);
 
 	return 0;
 }

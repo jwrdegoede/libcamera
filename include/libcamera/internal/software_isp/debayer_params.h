@@ -27,17 +27,19 @@ struct DebayerParams {
 	float contrastExp = 1.0;
 	RGB<double> gains = RGB<double>({ 1.0, 1.0, 1.0 });
 
+	/* An arbitrary limit, may be increased if needed. */
+	static constexpr unsigned int kLscMaxGridSize = 32;
 	/**
 	 * To prevent OpenGL alignment issues, the number of bytes in each row
 	 * must be a multiple of 4 (the initial value of GL_UNPACK_ALIGNMENT)
 	 * and lscLut is also aligned to 4 bytes.
 	 **/
-	static constexpr unsigned int kLscGridSize = 17;
 	static constexpr unsigned int kLscValuesPerCell = 4;
 	static constexpr unsigned int kLscBytesPerCell =
 		kLscValuesPerCell * sizeof(uint8_t);
+	/* This cannot be vector, it wouldn't work with isolated IPAs. */
 	using LscLookupTable =
-		std::array<uint8_t, kLscGridSize * kLscGridSize * kLscValuesPerCell>;
+		std::array<uint8_t, kLscMaxGridSize * kLscMaxGridSize * kLscValuesPerCell>;
 	static constexpr auto identityLscLut = [] {
 		LscLookupTable lut = {};
 		/* lut.fill(64) could be used, but it fails with older gcc versions */

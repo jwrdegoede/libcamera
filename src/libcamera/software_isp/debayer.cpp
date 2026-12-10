@@ -44,8 +44,10 @@ namespace libcamera {
  */
 
 /**
- * \var DebayerParams::kLscGridSize
- * \brief Number of lens shading grid areas in one direction
+ * \var DebayerParams::kLscMaxGridSize
+ * \brief Maximum number of lens shading grid areas in one direction
+ *
+ * This limit is arbitrary and may be increased if necessary.
  */
 
 /**

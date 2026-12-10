@@ -12,15 +12,19 @@ struct IPAConfigInfo {
 	libcamera.ControlInfoMap sensorControls;
 };
 
+struct InitResult {
+	libcamera.ControlInfoMap ipaControls;
+	bool ccmEnabled;
+	libcamera.Size lscGridSize;
+};
+
 interface IPASoftIspInterface {
 	init(libcamera.IPASettings settings,
 	     libcamera.SharedFD fdStats,
 	     libcamera.SharedFD fdParams,
 	     libcamera.IPACameraSensorInfo sensorInfo,
 	     libcamera.ControlInfoMap sensorControls)
-		=> (int32 ret,
-		    libcamera.ControlInfoMap ipaControls,
-		    bool ccmEnabled, bool lscEnabled);
+		=> (int32 ret, InitResult result);
 	start() => (int32 ret);
 	stop();
 	configure(IPAConfigInfo configInfo)

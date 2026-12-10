@@ -176,6 +176,11 @@ SoftwareIsp::SoftwareIsp(PipelineHandler *pipe, const CameraSensor *sensor,
 		return;
 	}
 
+	if (lscEnabled_)
+		lscGridSize_ = Size(DebayerParams::kLscGridSize, DebayerParams::kLscGridSize);
+	else
+		lscGridSize_ = Size();
+
 	ipa_->paramsComputed.connect(this, &SoftwareIsp::saveIspParams);
 	ipa_->metadataReady.connect(this,
 				    [this](uint32_t frame, const ControlList &metadata) {
@@ -299,7 +304,7 @@ int SoftwareIsp::configure(const StreamConfiguration &inputCfg,
 	if (ret < 0)
 		return ret;
 
-	ret = debayer_->configure(inputCfg, outputCfgs, ccmEnabled_, lscEnabled_);
+	ret = debayer_->configure(inputCfg, outputCfgs, ccmEnabled_, lscGridSize_);
 	if (ret < 0)
 		return ret;
 

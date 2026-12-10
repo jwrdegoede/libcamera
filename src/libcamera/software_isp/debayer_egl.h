@@ -46,7 +46,7 @@ public:
 	int configure(const StreamConfiguration &inputCfg,
 		      const std::vector<std::reference_wrapper<const StreamConfiguration>> &outputCfgs,
 		      bool ccmEnabled,
-		      bool lscEnabled) override;
+		      const Size &lscGridSize) override;
 
 	Size patternSize(PixelFormat inputFormat) override;
 
@@ -84,7 +84,7 @@ private:
 	unsigned int outputBufferCount_;
 
 	/* LSC lookup table */
-	bool lscEnabled_;
+	Size lscGridSize_;
 	std::optional<eGLImage> eglImageLscLookup_;
 	std::optional<uint64_t> lscLutVersion_;
 

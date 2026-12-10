@@ -155,6 +155,8 @@ public:
 		     ControlList &metadata);
 
 private:
+	uint32_t getFrameLength(const agc::Session &session,
+				const agc::FrameContext &frameContext);
 	void processFrameDuration(const agc::Session &session,
 				  agc::FrameContext &frameContext);
 	void fillMetadata(const agc::Session &session,

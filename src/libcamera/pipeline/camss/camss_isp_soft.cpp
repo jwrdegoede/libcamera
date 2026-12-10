@@ -178,7 +178,7 @@ int CamssIspSoft::configure(const StreamConfiguration &inputCfg,
 	ipa::softisp::IPAConfigInfo configInfo;
 	configInfo.sensorControls = sensor_->controls();
 
-	return swIsp_->configure(inputCfg, outputCfgs, configInfo, ispControls);
+	return swIsp_->configure(inputCfg, outputCfgs, configInfo, ispControls, true);
 }
 
 int CamssIspSoft::allocateBuffers([[maybe_unused]] unsigned int bufferCount)

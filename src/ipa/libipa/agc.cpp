@@ -879,6 +879,25 @@ void AgcAlgorithm::process(const agc::Session &session, agc::ActiveState &state,
 }
 
 /**
+ * \brief get frame-length in lines for the current exposure
+ * \param[in] session The session parameters
+ * \param[in] frameContext The current frame context
+ *
+ * Expand the target frame duration so that we do not run faster than
+ * the minimum frame duration when we have short exposures.
+ */
+uint32_t AgcAlgorithm::getFrameLength(const agc::Session &session,
+				      const agc::FrameContext &frameContext)
+{
+	const utils::Duration &lineDuration = session.lineDuration;
+
+	return std::max<uint32_t>(
+		std::min(std::ceil(frameContext.minFrameDuration / lineDuration),
+			 frameContext.maxFrameDuration / lineDuration),
+		frameContext.exposure + session.sensor.exposureMargin);
+}
+
+/**
  * \brief Process frame duration and compute vblank
  * \param[in] session The session parameters
  * \param[in] frameContext The current frame context
@@ -889,15 +908,7 @@ void AgcAlgorithm::processFrameDuration(const agc::Session &session,
 					agc::FrameContext &frameContext)
 {
 	const utils::Duration &lineDuration = session.lineDuration;
-
-	/*
-	 * Expand the target frame duration so that we do not run faster than
-	 * the minimum frame duration when we have short exposures.
-	 */
-	const auto frameLength = std::max<uint32_t>(
-		std::min(std::ceil(frameContext.minFrameDuration / lineDuration),
-			 frameContext.maxFrameDuration / lineDuration),
-		frameContext.exposure + session.sensor.exposureMargin);
+	const uint32_t frameLength = getFrameLength(session, frameContext);
 
 	frameContext.vblank = frameLength - session.sensor.outputSize.height;
 

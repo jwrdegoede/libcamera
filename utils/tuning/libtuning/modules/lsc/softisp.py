@@ -95,7 +95,11 @@ class LSCSoftisp(LSC):
         return output_list
 
     def process(self, config: dict, images: list, outputs: dict) -> dict:
-        output = {}
+        if 'lsc' in config['general']:
+            lsc_config = config['general']['lsc']
+            self.sector_shape = (lsc_config['grid_width'], lsc_config['grid_height'])
+
+        output = dict(gridSize=dict(width=self.sector_shape[0], height=self.sector_shape[1]))
 
         output['sets'] = self._do_all_lsc(images)
 

@@ -701,15 +701,14 @@ void AgcAlgorithm::queueRequest(const agc::Session &session, agc::ActiveState &s
  *
  * This function prepares the parameters for the frame denoted by
  * \a frameContext. After a call to this function, the values of
- * \ref agc::FrameContext::exposure "frameContext.exposure" and
- * \ref agc::FrameContext::gain "frameContext.gain" will be finalized
+ * \ref agc::FrameContext::exposure "frameContext.exposure",
+ * \ref agc::FrameContext::gain "frameContext.gain" and
+ * \ref agc::FrameContext::vblank "frameContext.vblank" will be finalized
  * and may be used by the caller (see agc::prepareControls()).
- *
- * \todo Finalize \ref agc::FrameContext::vblank "frameContext.vblank" as well
  *
  * \sa Algorithm::prepare()
  */
-void AgcAlgorithm::prepare([[maybe_unused]] const agc::Session &session,
+void AgcAlgorithm::prepare(const agc::Session &session,
 			   agc::ActiveState &state,
 			   agc::FrameContext &frameContext)
 {
@@ -742,6 +741,10 @@ void AgcAlgorithm::prepare([[maybe_unused]] const agc::Session &session,
 	}
 
 	frameContext.yTarget = state.automatic.yTarget;
+
+	const uint32_t frameLength = getFrameLength(session, frameContext);
+
+	frameContext.vblank = frameLength - session.sensor.outputSize.height;
 }
 
 /**
@@ -913,6 +916,11 @@ void AgcAlgorithm::processFrameDuration(const agc::Session &session,
 	const utils::Duration &lineDuration = session.lineDuration;
 	const uint32_t frameLength = getFrameLength(session, frameContext);
 
+	/*
+	 * \todo this should be dropped as the final vblank value is calculated in
+	 * prepare(). But the rkisp1 IPA does not call prepare() in raw-mode so
+	 * this is necessary for now to have a valid vblank value there.
+	 */
 	frameContext.vblank = frameLength - session.sensor.outputSize.height;
 
 	/* Update frame duration accounting for line length quantization. */

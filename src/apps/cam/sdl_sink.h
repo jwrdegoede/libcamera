@@ -12,7 +12,7 @@
 
 #include <libcamera/stream.h>
 
-#include <SDL2/SDL.h>
+#include <SDL3/SDL.h>
 
 #include "frame_sink.h"
 

@@ -29,7 +29,8 @@ cam_deps = [
 ]
 
 libdrm = dependency('libdrm', required : get_option('cam-output-kms'))
-libsdl2 = dependency('SDL2', required : get_option('cam-output-sdl2'))
+libsdl3 = dependency('sdl3', version : '>=3.2.0',
+                     required : get_option('cam-output-sdl3'))
 libjpeg = dependency('libjpeg', required : get_option('cam-jpeg'))
 
 if libdrm.found()
@@ -44,7 +45,7 @@ if libdrm.found()
     cam_options += 'output-kms'
 endif
 
-if libsdl2.found()
+if libsdl3.found()
     cam_cpp_args += ['-DHAVE_SDL']
     cam_sources += files([
         'sdl_sink.cpp',
@@ -53,9 +54,9 @@ if libsdl2.found()
         'sdl_texture_yuv.cpp',
     ])
     cam_deps += [
-        libsdl2,
+        libsdl3,
     ]
-    cam_options += 'output-sdl2'
+    cam_options += 'output-sdl3'
 
     if libjpeg.found()
         cam_cpp_args += ['-DHAVE_LIBJPEG']

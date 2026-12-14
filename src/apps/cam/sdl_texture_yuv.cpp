@@ -11,8 +11,7 @@
 
 using namespace libcamera;
 
-#if SDL_VERSION_ATLEAST(2, 0, 16)
-SDLTextureNV::SDLTextureNV(const SDL_Rect &rect, uint32_t pixelFormat, unsigned int stride)
+SDLTextureNV::SDLTextureNV(const SDL_Rect &rect, SDL_PixelFormat pixelFormat, unsigned int stride)
 	: SDLTexture(rect, pixelFormat, stride)
 {
 	assert(pixelFormat == SDL_PIXELFORMAT_NV12 || pixelFormat == SDL_PIXELFORMAT_NV21);
@@ -27,9 +26,8 @@ void SDLTextureNV::update(std::span<const std::span<const uint8_t>> data)
 	SDL_UpdateNVTexture(ptr_, nullptr, data[0].data(), stride_,
 			    data[1].data(), stride_);
 }
-#endif
 
-SDLTextureYUV::SDLTextureYUV(const SDL_Rect &rect, uint32_t pixelFormat, unsigned int stride)
+SDLTextureYUV::SDLTextureYUV(const SDL_Rect &rect, SDL_PixelFormat pixelFormat, unsigned int stride)
 	: SDLTexture(rect, pixelFormat, stride)
 {
 	assert(pixelFormat == SDL_PIXELFORMAT_IYUV);

@@ -21,10 +21,10 @@ option('cam-output-kms',
         value : 'auto',
         description : 'Enable KMS output in the cam application')
 
-option('cam-output-sdl2',
+option('cam-output-sdl3',
         type : 'feature',
         value : 'auto',
-        description : 'Enable SDL2 output in the cam application')
+        description : 'Enable SDL3 output in the cam application')
 
 option('cam-jpeg',
         type : 'feature',

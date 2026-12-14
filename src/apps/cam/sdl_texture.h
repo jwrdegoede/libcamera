@@ -9,14 +9,14 @@
 
 #include <span>
 
-#include <SDL2/SDL.h>
+#include <SDL3/SDL.h>
 
 #include "../common/image.h"
 
 class SDLTexture
 {
 public:
-	SDLTexture(const SDL_Rect &rect, uint32_t pixelFormat, const int stride);
+	SDLTexture(const SDL_Rect &rect, SDL_PixelFormat pixelFormat, const int stride);
 	virtual ~SDLTexture();
 	int create(SDL_Renderer *renderer);
 	virtual void update(std::span<const std::span<const uint8_t>> data) = 0;
@@ -25,6 +25,6 @@ public:
 protected:
 	SDL_Texture *ptr_;
 	const SDL_Rect rect_;
-	const uint32_t pixelFormat_;
+	const SDL_PixelFormat pixelFormat_;
 	const int stride_;
 };

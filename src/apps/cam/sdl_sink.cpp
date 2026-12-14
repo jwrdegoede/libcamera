@@ -31,7 +31,7 @@ using namespace std::chrono_literals;
 
 namespace {
 
-std::optional<SDL_PixelFormatEnum> singlePlaneFormatToSDL(const libcamera::PixelFormat &f)
+std::optional<SDL_PixelFormat> singlePlaneFormatToSDL(const libcamera::PixelFormat &f)
 {
 	switch (f) {
 	case libcamera::formats::RGB888:
@@ -46,7 +46,6 @@ std::optional<SDL_PixelFormatEnum> singlePlaneFormatToSDL(const libcamera::Pixel
 		return SDL_PIXELFORMAT_ARGB32;
 	case libcamera::formats::ABGR8888:
 		return SDL_PIXELFORMAT_RGBA32;
-#if SDL_VERSION_ATLEAST(2, 29, 1)
 	case libcamera::formats::RGBX8888:
 		return SDL_PIXELFORMAT_XBGR32;
 	case libcamera::formats::XRGB8888:
@@ -55,7 +54,6 @@ std::optional<SDL_PixelFormatEnum> singlePlaneFormatToSDL(const libcamera::Pixel
 		return SDL_PIXELFORMAT_XRGB32;
 	case libcamera::formats::XBGR8888:
 		return SDL_PIXELFORMAT_RGBX32;
-#endif
 	case libcamera::formats::YUYV:
 		return SDL_PIXELFORMAT_YUY2;
 	case libcamera::formats::UYVY:
@@ -106,12 +104,10 @@ int SDLSink::configure(const libcamera::CameraConfiguration &config)
 	else if (cfg.pixelFormat == libcamera::formats::MJPEG)
 		texture_ = std::make_unique<SDLTextureMJPG>(rect_);
 #endif
-#if SDL_VERSION_ATLEAST(2, 0, 16)
 	else if (cfg.pixelFormat == libcamera::formats::NV12)
 		texture_ = std::make_unique<SDLTextureNV>(rect_, SDL_PIXELFORMAT_NV12, cfg.stride);
 	else if (cfg.pixelFormat == libcamera::formats::NV21)
 		texture_ = std::make_unique<SDLTextureNV>(rect_, SDL_PIXELFORMAT_NV21, cfg.stride);
-#endif
 	else if (cfg.pixelFormat == libcamera::formats::YUV420)
 		texture_ = std::make_unique<SDLTextureYUV>(rect_, SDL_PIXELFORMAT_IYUV, cfg.stride);
 	else {
@@ -124,28 +120,18 @@ int SDLSink::configure(const libcamera::CameraConfiguration &config)
 
 int SDLSink::start()
 {
-	int ret = SDL_Init(SDL_INIT_VIDEO);
-	if (ret) {
+	if (!SDL_Init(SDL_INIT_VIDEO)) {
 		std::cerr << "Failed to initialize SDL: " << SDL_GetError()
-			  << std::endl;
-		return ret;
-	}
-
-	init_ = true;
-	window_ = SDL_CreateWindow("", SDL_WINDOWPOS_UNDEFINED,
-				   SDL_WINDOWPOS_UNDEFINED, rect_.w,
-				   rect_.h,
-				   SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE);
-	if (!window_) {
-		std::cerr << "Failed to create SDL window: " << SDL_GetError()
 			  << std::endl;
 		return -EINVAL;
 	}
 
-	renderer_ = SDL_CreateRenderer(window_, -1, 0);
-	if (!renderer_) {
-		std::cerr << "Failed to create SDL renderer: " << SDL_GetError()
-			  << std::endl;
+	init_ = true;
+
+	if (!SDL_CreateWindowAndRenderer("", rect_.w, rect_.h, SDL_WINDOW_RESIZABLE,
+					 &window_, &renderer_)) {
+		std::cerr << "Failed to create SDL window and renderer: "
+			  << SDL_GetError() << std::endl;
 		return -EINVAL;
 	}
 
@@ -153,15 +139,14 @@ int SDLSink::start()
 	 * Set for scaling purposes, not critical, don't return in case of
 	 * error.
 	 */
-	ret = SDL_RenderSetLogicalSize(renderer_, rect_.w, rect_.h);
-	if (ret)
-		std::cerr << "Failed to set SDL render logical size: "
+	if (!SDL_SetRenderLogicalPresentation(renderer_, rect_.w, rect_.h,
+					      SDL_LOGICAL_PRESENTATION_LETTERBOX))
+		std::cerr << "Failed to set SDL render logical presentation size: "
 			  << SDL_GetError() << std::endl;
 
-	ret = texture_->create(renderer_);
-	if (ret) {
+	int ret = texture_->create(renderer_);
+	if (ret)
 		return ret;
-	}
 
 	/* \todo Make the event cancellable to support stop/start cycles. */
 	EventLoop::instance()->addTimerEvent(
@@ -217,7 +202,7 @@ bool SDLSink::processRequest(Request *request)
 void SDLSink::processSDLEvents()
 {
 	for (SDL_Event e; SDL_PollEvent(&e);) {
-		if (e.type == SDL_QUIT) {
+		if (e.type == SDL_EVENT_QUIT) {
 			/* Click close icon then quit */
 			EventLoop::instance()->exit(0);
 		}
@@ -247,6 +232,6 @@ void SDLSink::renderBuffer(FrameBuffer *buffer)
 	texture_->update(planes);
 
 	SDL_RenderClear(renderer_);
-	SDL_RenderCopy(renderer_, texture_->get(), nullptr, nullptr);
+	SDL_RenderTexture(renderer_, texture_->get(), nullptr, nullptr);
 	SDL_RenderPresent(renderer_);
 }

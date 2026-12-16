@@ -186,9 +186,6 @@ int GstLibcameraSrcState::queueRequest()
 	if (!request)
 		return -ENOMEM;
 
-	/* Apply controls */
-	controls_.applyControls(request);
-
 	std::unique_ptr<RequestWrap> wrap =
 		std::make_unique<RequestWrap>(std::move(request));
 
@@ -209,6 +206,13 @@ int GstLibcameraSrcState::queueRequest()
 
 		wrap->attachBuffer(srcpad, buffer);
 	}
+
+	/*
+	 * `applyControls()` consumes the pending controls, so call it just
+	 * before the request is queued, to avoid losing them if not all
+	 * active streams have available buffers.
+	 */
+	controls_.applyControls(wrap->request_);
 
 	GST_TRACE_OBJECT(src_, "Requesting buffers");
 

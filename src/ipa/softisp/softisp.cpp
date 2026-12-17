@@ -238,6 +238,13 @@ void IPASoftIsp::computeParams(const uint32_t frame)
 
 	paramsComputed.emit(frame);
 
+	LOG(IPASoftIsp, Debug) << "computed params for frame " << frame
+			       << " next frame exposure "
+			       << utils::Duration(frameContext.agc.exposure *
+						  context_.configuration.agc.lineDuration)
+			       << " analogue-gain " << frameContext.agc.gain
+			       << " vblank " << frameContext.agc.vblank;
+
 	ControlList ctrls(context_.sensorControls);
 	agc::prepareControls(ctrls, context_.camHelper.get(), frameContext.agc);
 	setSensorControls.emit(ctrls);
@@ -251,6 +258,12 @@ void IPASoftIsp::processStats(const uint32_t frame,
 
 	std::tie(frameContext.sensor.exposure, frameContext.sensor.gain) =
 		agc::extractControls(sensorControls, context_.camHelper.get());
+
+	LOG(IPASoftIsp, Debug) << "processing stats for frame " << frame
+			       << " with exposure "
+			       << utils::Duration(frameContext.sensor.exposure *
+						  context_.configuration.agc.lineDuration)
+			       << " gain " << frameContext.sensor.gain;
 
 	ControlList metadata(controls::controls);
 	for (const auto &algo : algorithms())

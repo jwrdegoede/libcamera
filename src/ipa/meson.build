@@ -25,15 +25,15 @@ subdir('libipa')
 ipa_sign = files('ipa-sign.sh')
 
 supported_ipas = {
-    'camss':      'softisp',
-    'ipu3':       'ipu3',
-    'mali-c55':   'mali-c55',
-    'rcar-gen4':  'rppx1',
-    'rkisp1':     'rkisp1',
-    'rpi/pisp':   'rpi/pisp',
-    'rpi/vc4':    'rpi/vc4',
-    'simple':     'softisp',
-    'vimc':       'vimc'
+    'camss':      [ 'softisp' ],
+    'ipu3':       [ 'ipu3' ],
+    'mali-c55':   [ 'mali-c55' ],
+    'rcar-gen4':  [ 'rppx1' ],
+    'rkisp1':     [ 'rkisp1' ],
+    'rpi/pisp':   [ 'rpi/pisp' ],
+    'rpi/vc4':    [ 'rpi/vc4' ],
+    'simple':     [ 'softisp' ],
+    'vimc':       [ 'vimc' ],
 }
 
 ipa_modules = get_option('ipas')
@@ -56,30 +56,30 @@ foreach pipeline : pipelines
         continue
     endif
 
-    ipa = supported_ipas.get(pipeline)
+    foreach ipa : supported_ipas.get(pipeline)
+        # Only build IPAs specified with '-Dipas'
+        if not ipa_modules.contains(ipa)
+            continue
+        endif
 
-    # Only build IPAs specified with '-Dipas'
-    if not ipa_modules.contains(ipa)
-        continue
-    endif
+        # If enabled already do not add it twice
+        if enabled_ipa_names.contains(ipa)
+            continue
+        endif
+        enabled_ipa_names += ipa
 
-    # If enabled already do not add it twice
-    if enabled_ipa_names.contains(ipa)
-        continue
-    endif
-    enabled_ipa_names += ipa
+        # Allow multi-level directory structuring for the IPAs if needed.
+        ipa = ipa.split('/')[0]
+        if ipa in subdirs
+            continue
+        endif
 
-    # Allow multi-level directory structuring for the IPAs if needed.
-    ipa = ipa.split('/')[0]
-    if ipa in subdirs
-        continue
-    endif
+        subdirs += ipa
+        subdir(ipa)
 
-    subdirs += ipa
-    subdir(ipa)
-
-    # Don't reuse the ipa variable below, the subdirectory may have
-    # overwritten it.
+        # Don't reuse the ipa variable below, the subdirectory may have
+        # overwritten it.
+    endforeach
 endforeach
 
 # The ipa-sign-install.sh script which uses the enabled_ipa_modules variable
